@@ -1,0 +1,4 @@
+# SID-UPDATE Airdrop — merged requirements for the combined deployment
+# (bot + Mini App server in one service). See deploy/run_all.py.
+python-telegram-bot>=20
+aiohttp>=3.9

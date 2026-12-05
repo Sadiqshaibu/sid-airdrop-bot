@@ -1,0 +1,28 @@
+# Render Blueprint — SID-UPDATE Airdrop (bot + Mini App, one service)
+#
+# NOTE: Render looks for render.yaml in the REPO ROOT. This file lives
+# in deploy/ in the project folder — copy it to the root of the GitHub
+# repo (same level as bot.py) if you deploy via Blueprint. All paths
+# below are relative to the repo root, which is the
+# sid-update-airdrop-bot folder itself.
+services:
+  - type: web
+    name: sid-airdrop-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r deploy/requirements-deploy.txt
+    startCommand: python deploy/run_all.py
+    envVars:
+      # Values are set by hand in the Render dashboard — never in git.
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: CHANNEL_USERNAME
+        sync: false
+      - key: WHATSAPP_GROUP_LINK
+        sync: false
+      - key: REWARD_NAIRA_PER_500
+        sync: false
+      - key: MIN_WITHDRAW_POINTS
+        sync: false

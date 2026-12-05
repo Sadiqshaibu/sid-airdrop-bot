@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SID Airdrop 💥</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#06231f;
+    --bg2:#0a2e29;
+    --card:#0d3a33;
+    --card2:#105046;
+    --line:#1a5a4d;
+    --green:#22c55e;
+    --teal:#14b8a6;
+    --gold:#fbbf24;
+    --text:#eafff8;
+    --muted:#8fc9bb;
+    --danger:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--text);
+    min-height:100vh;
+    padding:16px 14px 40px;
+  }
+  header{text-align:center;padding:10px 0 14px}
+  header h1{font-size:26px;letter-spacing:.5px}
+  header h1 .boom{color:var(--gold)}
+  header p{color:var(--muted);font-size:13px;margin-top:4px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 4px 18px rgba(0,0,0,.25);
+  }
+  .balance-card{text-align:center;background:linear-gradient(135deg,var(--card2),var(--card))}
+  .balance-points{font-size:42px;font-weight:800;color:var(--green);line-height:1.1}
+  .balance-points small{font-size:16px;color:var(--muted);font-weight:600}
+  .balance-naira{font-size:17px;color:var(--gold);font-weight:700;margin-top:2px}
+  .progress-wrap{margin-top:14px}
+  .progress-track{height:12px;background:#06231f;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .progress-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--green));transition:width .5s ease}
+  .progress-label{font-size:12px;color:var(--muted);margin-top:6px}
+  h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .task{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .task:last-child{border-bottom:none;padding-bottom:2px}
+  .task-info{flex:1;min-width:0}
+  .task-title{font-size:14.5px;font-weight:600}
+  .task-pts{font-size:12px;color:var(--gold);font-weight:700}
+  .task-sub{font-size:12px;color:var(--muted)}
+  .btn{
+    appearance:none;border:none;cursor:pointer;
+    background:linear-gradient(90deg,var(--teal),var(--green));
+    color:#04241d;font-weight:800;font-size:13.5px;
+    padding:10px 14px;border-radius:11px;white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.secondary{background:#0a2e29;color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.done{background:#14532d;color:#bbf7d0;border:1px solid #166534}
+  .btn.big{width:100%;padding:14px;font-size:15.5px;border-radius:13px}
+  .ref-link{
+    background:#06231f;border:1px dashed var(--line);border-radius:11px;
+    padding:11px;font-size:12.5px;word-break:break-all;color:var(--teal);
+    margin-bottom:10px;min-height:38px;
+  }
+  .ref-row{display:flex;gap:8px}
+  .ref-row .btn{flex:1}
+  .methods{display:flex;gap:8px;margin-bottom:12px}
+  .method{
+    flex:1;text-align:center;padding:11px 4px;border-radius:11px;cursor:pointer;
+    background:#0a2e29;border:1.5px solid var(--line);font-size:13.5px;font-weight:700;
+  }
+  .method.active{border-color:var(--green);background:#14532d}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 5px;font-weight:600}
+  input{
+    width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);
+    background:#06231f;color:var(--text);font-size:15px;outline:none;
+  }
+  input:focus{border-color:var(--teal)}
+  .hidden{display:none!important}
+  .note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);
+    background:#052e22;border:1px solid var(--green);color:var(--text);
+    padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;
+    max-width:88vw;text-align:center;opacity:0;transition:all .3s ease;z-index:50;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.err{border-color:var(--danger)}
+  #loading{text-align:center;padding:60px 0;color:var(--muted);font-size:15px}
+  .spinner{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--green);border-radius:50%;margin:0 auto 14px;animation:spin 0.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #fatal{color:var(--danger);text-align:center;padding:50px 16px;font-size:15px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div>Loading your airdrop… 💥</div>
+<div id="fatal" class="hidden">⚠️ This page only works inside Telegram.<br>Open <b>@SidAirdropBot</b> and tap the menu button.</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>SID Airdrop <span class="boom">💥</span></h1>
+    <p id="hello">Do tasks, earn points, withdraw real rewards</p>
+  </header>
+
+  <!-- Balance -->
+  <div class="card balance-card">
+    <div class="balance-points"><span id="points">0</span> <small>points</small></div>
+    <div class="balance-naira" id="naira">≈ ₦0</div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+  </div>
+
+  <!-- Tasks -->
+  <div class="card">
+    <h2>📋 Tasks</h2>
+
+    <div class="task">
+      <div class="task-info">
+        <div class="task-title">Join Telegram Channel <span class="task-pts">· +100 pts</span></div>
+        <div class="task-sub" id="channelSub">@SiDUpdatE</div>
+      </div>
+      <button class="btn secondary" id="btnChannelJoin">Join</button>
+      <button class="btn" id="btnChannelVerify">Verify</button>
+    </div>
+
+    <div class="task">
+      <div class="task-info">
+        <div class="task-title">Join WhatsApp Group <span class="task-pts">· +100 pts</span></div>
+        <div class="task-sub">SID-UPDATE community on WhatsApp</div>
+      </div>
+      <button class="btn secondary" id="btnWaOpen">Open</button>
+      <button class="btn" id="btnWaClaim">Claim</button>
+    </div>
+
+    <div class="task">
+      <div class="task-info">
+        <div class="task-title">Daily Check-in <span class="task-pts">· +10 pts</span></div>
+        <div class="task-sub">Come back every day, collect your 10 points</div>
+      </div>
+      <button class="btn" id="btnCheckin">Check in</button>
+    </div>
+
+    <div class="task">
+      <div class="task-info">
+        <div class="task-title">Invite Friends <span class="task-pts">· +50 pts each</span></div>
+        <div class="task-sub" id="refCountSub">0 friends invited so far</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite -->
+  <div class="card">
+    <h2>🔗 Invite Friends</h2>
+    <div class="ref-link" id="refLink">Loading your link…</div>
+    <div class="ref-row">
+      <button class="btn secondary" id="btnCopyRef">📋 Copy Link</button>
+      <button class="btn" id="btnShareRef">📤 Share</button>
+    </div>
+    <p class="note">For every friend wey start the bot through your link, you earn <b>50 points</b> 💥</p>
+  </div>
+
+  <!-- Withdraw -->
+  <div class="card">
+    <h2>🎁 Withdraw</h2>
+    <div class="methods">
+      <div class="method active" data-method="airtime">📱 Airtime</div>
+      <div class="method" data-method="data">📶 Data</div>
+      <div class="method" data-method="bank">🏦 Bank</div>
+    </div>
+
+    <div id="fieldsPhone">
+      <label>Phone number to receive am</label>
+      <input id="inPhone" type="tel" inputmode="tel" placeholder="0803 000 0000">
+    </div>
+
+    <div id="fieldsBank" class="hidden">
+      <label>Bank name</label>
+      <input id="inBankName" type="text" placeholder="e.g. GTBank">
+      <label>Account number</label>
+      <input id="inAcctNum" type="text" inputmode="numeric" placeholder="0123456789">
+      <label>Account name</label>
+      <input id="inAcctName" type="text" placeholder="Your full name">
+    </div>
+
+    <div style="height:14px"></div>
+    <button class="btn big" id="btnWithdraw" disabled>Withdraw</button>
+    <p class="note" id="withdrawNote"></p>
+  </div>
+
+  <p class="note">Payouts na every Friday, after admin don check am.<br>SID-UPDATE 💥 — legit updates only.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var state = { me:null, method:'airtime', busy:false };
+
+  function $(id){ return document.getElementById(id); }
+  function toast(msg, isErr){
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' err' : '');
+    if (tg && tg.HapticFeedback) { try{ tg.HapticFeedback.notificationOccurred(isErr ? 'error' : 'success'); }catch(e){} }
+    setTimeout(function(){ t.className = 'toast' + (isErr ? ' err' : ''); }, 3400);
+  }
+
+  if (!tg || !tg.initData) {
+    $('loading').classList.add('hidden');
+    $('fatal').classList.remove('hidden');
+    return;
+  }
+  tg.ready();
+  tg.expand();
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Authorization': tg.initData }, opts.headers || {});
+    if (opts.body) { opts.headers['Content-Type'] = 'application/json'; }
+    return fetch(path, opts).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if (!r.ok) { throw new Error(data.message || data.error || ('HTTP ' + r.status)); }
+        return data;
+      });
+    });
+  }
+
+  function fmtNaira(n){
+    if (Math.floor(n) === n) return '₦' + n.toLocaleString('en-NG');
+    return '₦' + n.toLocaleString('en-NG', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function markDone(btn, text){
+    btn.disabled = true;
+    btn.textContent = text || '✅ Done';
+    btn.classList.add('done');
+    btn.classList.remove('secondary');
+  }
+
+  function render(me){
+    state.me = me;
+    var min = me.min_withdraw_points;
+    $('points').textContent = me.points;
+    $('naira').textContent = '≈ ' + (me.naira_formatted || fmtNaira(me.naira));
+    var pct = Math.min(100, Math.floor(me.points / min * 100));
+    $('progressFill').style.width = pct + '%';
+    $('progressLabel').textContent = me.points >= min
+      ? '🎉 You don reach the ' + min + '-point minimum — you fit withdraw!'
+      : me.points + ' / ' + min + ' points — ' + (min - me.points) + ' more to withdraw';
+    if (me.user && me.user.first_name) {
+      $('hello').textContent = 'How far, ' + me.user.first_name + ' 👋 — do tasks, earn points, withdraw real rewards';
+    }
+
+    // Channel task
+    var ch = me.tasks.channel;
+    $('channelSub').textContent = ch.channel_username;
+    if (ch.done) {
+      $('btnChannelJoin').classList.add('hidden');
+      markDone($('btnChannelVerify'), '✅ Done');
+    }
+    // WhatsApp task
+    if (me.tasks.whatsapp.done) {
+      $('btnWaOpen').classList.add('hidden');
+      markDone($('btnWaClaim'), '✅ Done');
+    }
+    // Check-in
+    if (me.tasks.checkin.done_today) {
+      markDone($('btnCheckin'), '✅ Done today');
+    }
+    // Referrals
+    $('refCountSub').textContent = me.referral_count + (me.referral_count === 1 ? ' friend' : ' friends') + ' invited so far';
+    $('refLink').textContent = me.referral_link || 'Link dey load…';
+
+    // Withdraw availability
+    var bw = $('btnWithdraw');
+    if (me.points >= min) {
+      bw.disabled = false;
+      bw.textContent = 'Withdraw ' + me.points + ' points (' + fmtNaira(me.naira) + ')';
+      $('withdrawNote').textContent = 'Withdrawal go take your full balance. Admin dey pay every Friday.';
+    } else {
+      bw.disabled = true;
+      bw.textContent = 'Withdraw';
+      $('withdrawNote').textContent = 'You need ' + min + ' points to withdraw. You still need ' + (min - me.points) + ' more points.';
+    }
+  }
+
+  function loadMe(){
+    return api('/api/me').then(render);
+  }
+
+  // ---- Task actions ----
+  $('btnChannelJoin').addEventListener('click', function(){
+    if (state.me) tg.openLink(state.me.tasks.channel.channel_link);
+  });
+  $('btnChannelVerify').addEventListener('click', function(){
+    if (state.busy) return; state.busy = true;
+    var btn = this; btn.disabled = true; btn.textContent = 'Checking…';
+    api('/api/verify/channel', { method:'POST' }).then(function(res){
+      if (res.awarded) { toast('✅ +100 points don land for the channel task!'); }
+      else if (res.already_done) { toast('You don collect this one already ✅'); }
+      else { toast(res.message || 'You never join the channel yet.', true); }
+      return loadMe();
+    }).catch(function(e){ toast(e.message, true); return loadMe(); })
+      .finally(function(){ state.busy = false; });
+  });
+
+  $('btnWaOpen').addEventListener('click', function(){
+    if (state.me) tg.openLink(state.me.tasks.whatsapp.link);
+  });
+  $('btnWaClaim').addEventListener('click', function(){
+    if (state.busy) return; state.busy = true;
+    api('/api/claim/whatsapp', { method:'POST' }).then(function(res){
+      if (res.awarded) { toast('✅ +100 points don land for the WhatsApp task!'); }
+      else { toast('You don collect this one already ✅'); }
+      return loadMe();
+    }).catch(function(e){ toast(e.message, true); })
+      .finally(function(){ state.busy = false; });
+  });
+
+  $('btnCheckin').addEventListener('click', function(){
+    if (state.busy) return; state.busy = true;
+    api('/api/checkin', { method:'POST' }).then(function(res){
+      if (res.awarded) { toast('📅 Check-in done! +10 points 💥'); }
+      else { toast('You don check in today already. Come back tomorrow 👋'); }
+      return loadMe();
+    }).catch(function(e){ toast(e.message, true); })
+      .finally(function(){ state.busy = false; });
+  });
+
+  // ---- Invite ----
+  $('btnCopyRef').addEventListener('click', function(){
+    var link = state.me && state.me.referral_link;
+    if (!link) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(function(){ toast('🔗 Link copied!'); });
+    } else {
+      toast('Long-press the link to copy am');
+    }
+  });
+  $('btnShareRef').addEventListener('click', function(){
+    var link = state.me && state.me.referral_link;
+    if (!link) return;
+    var share = 'https://t.me/share/url?url=' + encodeURIComponent(link) +
+      '&text=' + encodeURIComponent('Join SID-UPDATE Airdrop 💥 Do tasks, earn points, withdraw real rewards!');
+    tg.openTelegramLink(share);
+  });
+
+  // ---- Withdraw ----
+  var methods = document.querySelectorAll('.method');
+  methods.forEach(function(m){
+    m.addEventListener('click', function(){
+      methods.forEach(function(x){ x.classList.remove('active'); });
+      m.classList.add('active');
+      state.method = m.getAttribute('data-method');
+      var bank = state.method === 'bank';
+      $('fieldsBank').classList.toggle('hidden', !bank);
+      $('fieldsPhone').classList.toggle('hidden', bank);
+    });
+  });
+
+  $('btnWithdraw').addEventListener('click', function(){
+    if (state.busy || !state.me) return;
+    var body = { method: state.method };
+    if (state.method === 'bank') {
+      body.bank_name = $('inBankName').value.trim();
+      body.account_number = $('inAcctNum').value.trim();
+      body.account_name = $('inAcctName').value.trim();
+      if (!body.bank_name || !body.account_name || body.account_number.length < 8) {
+        toast('Fill the bank details correctly first.', true); return;
+      }
+    } else {
+      body.phone = $('inPhone').value.trim();
+      if (body.phone.length < 7) { toast('Enter the full phone number.', true); return; }
+    }
+    state.busy = true;
+    var btn = this; btn.disabled = true; btn.textContent = 'Submitting…';
+    api('/api/withdraw', { method:'POST', body: JSON.stringify(body) }).then(function(res){
+      toast('🎉 ' + (res.message || 'Withdrawal submitted!'));
+      $('inPhone').value = ''; $('inBankName').value = ''; $('inAcctNum').value = ''; $('inAcctName').value = '';
+      return loadMe();
+    }).catch(function(e){ toast(e.message, true); return loadMe(); })
+      .finally(function(){ state.busy = false; });
+  });
+
+  // ---- Boot ----
+  loadMe().then(function(){
+    $('loading').classList.add('hidden');
+    $('app').classList.remove('hidden');
+  }).catch(function(e){
+    $('loading').innerHTML = '⚠️ ' + e.message + '<br><br>Close and open the bot again.';
+  });
+})();
+</script>
+</body>
+</html>
